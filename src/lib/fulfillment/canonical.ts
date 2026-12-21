@@ -8,8 +8,8 @@ function serialize(value: unknown): string {
   if (value === true) return "true";
   if (value === false) return "false";
   if (typeof value === "number") {
-    if (!Number.isFinite(value) || !Number.isInteger(value)) {
-      throw new Error("PoF money and counts must be finite integers");
+    if (!Number.isSafeInteger(value)) {
+      throw new Error("PoF money and counts must be safe integers");
     }
     return JSON.stringify(value);
   }
@@ -18,6 +18,10 @@ function serialize(value: unknown): string {
     return `[${value.map(serialize).join(",")}]`;
   }
   if (typeof value === "object") {
+    const proto = Object.getPrototypeOf(value);
+    if (proto !== Object.prototype && proto !== null) {
+      throw new Error("unsupported canonical value");
+    }
     const rec = value as Record<string, unknown>;
     const keys = Object.keys(rec)
       .filter((k) => rec[k] !== undefined)

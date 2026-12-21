@@ -130,8 +130,9 @@ own, a domain you own. grok.me is not the product name.
 2. In Vercel: **Add New Project** → import that repo.
 3. Framework: leave unset (Nitro already emits Vercel’s build output).
 4. Build command: `npm run build` (already in `vercel.json`).
-5. Set `VITE_AUTH_ENABLED=false`. This explorer has no accounts and must not
-   grow a database of people.
+5. No environment variables are needed. This explorer has no accounts, no
+   database, and no third-party scripts, and must never grow a database of
+   people. (`VITE_AUTH_ENABLED` and `DATABASE_URL` are no longer read.)
 6. Deploy. Then in Vercel → **Domains**, attach the name you own.
 
 Node 22. The build runs the golden fulfillment tests. If a verdict drifts, the

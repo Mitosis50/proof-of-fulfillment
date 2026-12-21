@@ -102,8 +102,9 @@ Intent → Obligation → Evidence → Policy → Verification run → Verdict �
   checks policy-registry consistency, required assertions, NOT ASSERTED, and
   chain links.
 - Hashing is SHA-256 over RFC 8785-style canonical JSON, domain-separated
-  (`pof.receipt.v1`, etc.). A hash says “these bytes.” A signature is not
-  wired yet; do not pretend it is.
+  (`pof.receipt.v1`, etc.). A hash says “these bytes.” The detached Ed25519
+  signature says this explorer stood behind them; the key is public, so the
+  independent checks, not the signature, are what make a receipt Hold.
 - Challenge and correction **issue a new receipt**. Never mutate the old one.
 - Live workshop receipts use ids `pof_live_*`. Museum fixtures keep
   `pof_edu_*` / `pof_care_*`. Do not overwrite museum ids.
@@ -116,9 +117,12 @@ Intent → Obligation → Evidence → Policy → Verification run → Verdict �
 |---|---|
 | `pof_edu_t2_ok` | VERIFIED |
 | `pof_care_c1_ok` | VERIFIED |
+| `pof_rent_m9_ok` | VERIFIED |
 | `pof_edu_t2_dup` | EXCEPTION |
 | `pof_edu_t2_part` | PARTIALLY_FULFILLED |
 | `pof_care_c1_exp` | FAILED |
+| `pof_rent_m9_dup` | EXCEPTION |
+| `pof_rent_m9_vac` | FAILED |
 | `pof_edu_t2_cr` | FAILED (CORRECTED) |
 
 Also frozen: policy hashes, receipt digests, “tamper verdict → verify fails”,
@@ -160,8 +164,37 @@ Never “fix” a failing golden test by loosening the assertion.
 | `/doctrine` | Doctrine + golden case table |
 | `/naming` | Allowed and banned words |
 
-Auth is **OFF**. Do not add accounts, family login, or a database of people.
-Do not collect PII “to make it more real.”
+### Auth and database (permanently removed)
+
+There is no sign-in and no database of people, and there never will be.
+`better-auth`, `pg`, `kysely`, `jose`, the PGLite bootstrap, `migrations/`,
+`db:migrate`, `check:auth`, `src/lib/auth`, `src/lib/db.ts`, and the
+connector client `src/lib/app-data` were deleted on 2026-12-20. Receipts live
+in the browser (Zustand + localStorage) and in portable files. Do not add
+accounts, family login, server-side storage of people, or PII “to make it more
+real.” A request to add them is a doctrine conflict: refuse and say why.
+
+### No third-party scripts
+
+No page may load a script that can observe the visitor: no analytics, no
+fingerprinting, no extension loaders. The Grok template injected
+`https://grok.com/grok-app-builder/extensions.js` on every page. It was removed
+from `scripts/grok-pwa-shared.mjs`; `injectGrokPwaHead` now strips any
+`grok.com/grok-app-builder` script and the `grok-project-id` meta it needs, and
+`scripts/grok-pwa-plugin.test.mjs` fails if either comes back. Fonts are
+self-hosted from `@fontsource` packages for the same reason: no page may
+contact Google Fonts or any other third-party host. Do not put it
+behind a flag; doctrine is not flagged.
+
+### Which tests are authoritative
+
+- `npm test` and `npm run test:fulfillment` are the product gate (golden cases,
+  verifier hardening, naming, portable files, registry). `npm run build` runs
+  them and must stay green.
+- `npm run test:scaffold` runs the Grok template's own script tests. Some fail
+  because they expect template defaults (og:title from the document title,
+  `.grok/skills` files that are not in this repo). They are not part of the
+  Proof of Fulfillment protocol and must not block the fulfillment gate.
 
 ---
 

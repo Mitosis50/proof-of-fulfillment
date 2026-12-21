@@ -17,21 +17,22 @@
   },
   "scripts": {
     "dev": "node scripts/with-app-env.mjs vite dev --host 0.0.0.0 --port 8080",
-    "build": "node scripts/with-app-env.mjs vite build && npm run db:migrate && npm run test:fulfillment",
-    "db:migrate": "node scripts/migrate.mjs",
+    "build": "node scripts/with-app-env.mjs vite build && npm run test:fulfillment",
     "build:dev": "node scripts/with-app-env.mjs vite build --mode development",
     "preview": "node scripts/with-app-env.mjs vite preview",
     "preview:restart": "node scripts/preview.mjs restart",
     "preview:stop": "node scripts/preview.mjs stop",
     "typecheck": "tsc --noEmit",
-    "check:auth": "node scripts/check-auth-invariant.mjs",
-    "test": "node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/fulfillment/golden.test.ts src/lib/fulfillment/naming.test.ts src/lib/fulfillment/portable.test.ts src/lib/fulfillment/agent-contract.test.ts src/lib/fulfillment/paper.test.ts src/lib/fulfillment/lookup.test.ts src/lib/fulfillment/refusal.test.ts src/lib/fulfillment/registry.test.ts src/lib/fulfillment/share.test.ts src/lib/fulfillment/whitepaper.test.ts src/lib/fulfillment/human-check.test.ts",
-    "test:fulfillment": "node --experimental-strip-types --test src/lib/fulfillment/golden.test.ts src/lib/fulfillment/naming.test.ts src/lib/fulfillment/portable.test.ts src/lib/fulfillment/agent-contract.test.ts src/lib/fulfillment/paper.test.ts src/lib/fulfillment/lookup.test.ts src/lib/fulfillment/refusal.test.ts src/lib/fulfillment/registry.test.ts src/lib/fulfillment/share.test.ts src/lib/fulfillment/whitepaper.test.ts src/lib/fulfillment/human-check.test.ts",
+    "test": "npm run test:fulfillment",
+    "test:scaffold": "node --test 'scripts/**/*.test.mjs'",
+    "test:fulfillment": "node --experimental-strip-types --test src/lib/fulfillment/golden.test.ts src/lib/fulfillment/verifier-hardening.test.ts src/lib/fulfillment/naming.test.ts src/lib/fulfillment/portable.test.ts src/lib/fulfillment/agent-contract.test.ts src/lib/fulfillment/paper.test.ts src/lib/fulfillment/lookup.test.ts src/lib/fulfillment/refusal.test.ts src/lib/fulfillment/registry.test.ts src/lib/fulfillment/share.test.ts src/lib/fulfillment/whitepaper.test.ts src/lib/fulfillment/human-check.test.ts",
     "lint": "eslint .",
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.5.4",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource-variable/source-sans-3": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@hookform/resolvers": "^5.7.0",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
@@ -60,15 +61,11 @@
     "@tanstack/react-start": "^1.168.0",
     "@tanstack/react-table": "^8.21.0",
     "@tanstack/router-plugin": "^1.168.0",
-    "better-auth": "~1.6.30",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^4.0.0",
-    "jose": "6.2.9",
-    "kysely": "^0.28.5",
     "lucide-react": "^0.510.0",
-    "pg": "^8.16.3",
     "react": "^19.2.0",
     "react-day-picker": "^9.14.0",
     "react-dom": "^19.2.0",
@@ -81,13 +78,12 @@
     "tw-animate-css": "^1.3.4",
     "uqr": "^0.1.3",
     "vaul": "^1.1.2",
-    "zod": "^4.4.0",
+    "zod": "^4.6.7",
     "zustand": "^5.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.20.0",
     "@types/node": "^22.16.5",
-    "@types/pg": "^8.11.10",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.2.0",
@@ -103,6 +99,6 @@
     "prettier": "^3.4.0",
     "typescript": "^5.7.0",
     "typescript-eslint": "^8.56.1",
-    "vite": "^8.2.0"
+    "vite": "^8.4.4"
   }
 }

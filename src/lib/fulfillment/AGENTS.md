@@ -12,7 +12,11 @@ Nested product rules for `src/lib/fulfillment/`. These override
    `tag` plus a newline plus `canonicalize(payload)`. Receipts use `pof.receipt.v1`.
    Do not reuse tags across record types.
 3. **The verifier does not import the evaluator.** `verifier.ts` may import
-   `hash`, `policies`, `types`, and `sign` (verify only). If you need to “just
+   `hash`, `policies`, `types`, and `sign` (verify only). The signing key is
+   public, so a re-signed forgery passes the signature check: the verifier must
+   also enforce the exact required assertion set, the policy evidence floor,
+   verdict-from-status rules, and that every ancestor itself verifies.
+   `verifier-hardening.test.ts` holds those forgeries; never loosen it. If you need to “just
    call evaluate again,” you are collapsing the split. Stop.
 4. **Receipt digest is over the public payload without `receipt_digest` or
    `signature`.** `issueReceipt` hashes, then signs the digest, then attaches
