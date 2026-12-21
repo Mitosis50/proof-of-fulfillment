@@ -5,7 +5,7 @@
 | `STATUS.md` | Current state, evidence labels, blockers, next steps |
 | `DECISIONS.md` | Owner decisions made and still open |
 | `COSTS.md` | Unit economics model (estimates until measured) |
-| `MAINTENANCE.md` | What the weekly Claude maintenance run does |
+| `MAINTENANCE.md` | What the monthly Claude maintenance run does |
 | `HASH-VERIFICATION.md` | How digests, signatures, and independent checks work in code |
 | `handoffs/` | Original briefs, kept as history |
 

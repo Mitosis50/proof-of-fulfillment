@@ -63,5 +63,5 @@ canister controller keys, and never puts them in this repository.
 
 ## Scheduled maintenance
 
-A weekly Claude run follows `docs/MAINTENANCE.md`. It opens a pull request when
+A monthly Claude run (3rd of each month) follows `docs/MAINTENANCE.md`. It opens a pull request when
 something needs fixing and otherwise reports that all checks held.

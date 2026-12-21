@@ -10,6 +10,7 @@ Owner decisions, newest first. Claude records them; only the owner makes them.
 | 2026-12-20 | Changes reach production through a preview deployment first, then an owner merge | Owner, in session |
 | 2026-12-20 | Remove the grok.com extension loader; no third-party scripts | Owner, in session |
 | 2026-12-20 | Remove the unused auth and database stack | Owner, in session |
+| 2026-12-20 | Maintenance runs monthly, not weekly | Owner, in session |
 | 2026-12-20 | Claude maintains the repository; the owner keeps ownership and the decisions in `CLAUDE.md` | Owner, in session |
 | before 2026-12-20 | Product name Fulfilled, protocol Proof of Fulfillment; CareLedger and Proof of Care abandoned | Handoff A |
 | before 2026-12-20 | Money boundary: the product never holds, routes, or settles customer funds | Handoffs A and B agree |

@@ -1,6 +1,6 @@
-# Weekly maintenance run
+# Monthly maintenance run
 
-What the scheduled Claude run does, in order. Each step either holds or
+What the monthly scheduled Claude run (3rd of each month, 2:13 pm Pacific) does, in order. Each step either holds or
 produces a finding. Findings that need code go into one pull request on a
 branch named `maintenance/YYYY-MM-DD`. Nothing is merged by the run.
 
