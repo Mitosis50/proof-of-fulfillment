@@ -160,3 +160,9 @@ How to report harm: [`SECURITY.md`](SECURITY.md).
 Apache License 2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
 The patent grant is intentional: nobody should be able to patent-trap a
 fulfillment receipt.
+
+## Project status and maintenance
+
+Current state, open decisions, and the cost model live in [`docs/`](docs/README.md).
+Claude maintains this repository under [`CLAUDE.md`](CLAUDE.md); the owner keeps
+every product, spending, and production decision.
