@@ -146,12 +146,17 @@ export async function evaluate(input: {
       continue;
     }
     if (assertion.status !== "VERIFIED") {
+      // A required assertion that is neither VERIFIED nor FAILED must not
+      // carry a status the verdict rules would read as satisfied.
+      const carried = assertion.status === "FAILED" || assertion.status === "INSUFFICIENT";
       rules.push({
         code: rule.code,
         label: rule.label,
-        status: assertion.status,
+        status: carried ? assertion.status : "INSUFFICIENT",
         evidence_level: assertion.evidence_level,
-        explanation: `Assertion status is ${assertion.status}.`,
+        explanation: carried
+          ? `Assertion status is ${assertion.status}.`
+          : `Required assertion is ${assertion.status}; a required assertion must be VERIFIED.`,
       });
       continue;
     }

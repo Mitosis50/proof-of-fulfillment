@@ -1,5 +1,6 @@
 import type { ReceiptSignature } from "./types.ts";
 import { utf8 } from "./canonical.ts";
+import { toHex } from "./hash.ts";
 
 /**
  * Demo verifier key for this explorer.
@@ -18,18 +19,10 @@ export const EXPLORER_VERIFIER = {
     "29c5f37eea414db60e1db4de1369d5a88cd3ddb402e49d759302383237e49f4a",
 };
 
-const HEX = "0123456789abcdef";
-
-function toHex(buf: ArrayBuffer | Uint8Array): string {
-  const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
-  let out = "";
-  for (const b of bytes) {
-    out += HEX[b >> 4] + HEX[b & 15];
-  }
-  return out;
-}
-
 function hexToBytes(hex: string): Uint8Array {
+  if (hex.length % 2 !== 0 || !/^[0-9a-f]*$/.test(hex)) {
+    throw new Error("not lowercase hex");
+  }
   const out = new Uint8Array(hex.length / 2);
   for (let i = 0; i < out.length; i++) {
     out[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
@@ -103,6 +96,9 @@ export async function verifyReceiptSignature(
       ok: false,
       note: "Signer is not the published Fulfilled explorer verifier.",
     };
+  }
+  if (typeof seal.signature !== "string" || !/^[0-9a-f]{128}$/.test(seal.signature)) {
+    return { ok: false, note: "Signature is malformed." };
   }
   try {
     const key = await importPublic();

@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Production dependencies have no high or critical advisories
+        run: npm audit --omit=dev --audit-level=high
+      - name: Built pages contact no third-party host
+        run: |
+          if grep -rlE "grok-app-builder|fonts\.googleapis\.com|fonts\.gstatic\.com" .vercel/output/static; then
+            echo "A third-party script or font host is in the build output."
+            exit 1
+          fi

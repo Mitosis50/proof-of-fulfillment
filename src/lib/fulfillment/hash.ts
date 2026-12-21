@@ -2,7 +2,7 @@ import { canonicalize, utf8 } from "./canonical.ts";
 
 const HEX = "0123456789abcdef";
 
-function toHex(buf: ArrayBuffer | Uint8Array): string {
+export function toHex(buf: ArrayBuffer | Uint8Array): string {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
   let out = "";
   for (const b of bytes) {

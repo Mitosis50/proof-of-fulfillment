@@ -1,5 +1,5 @@
 /**
- * Single source of truth for platform head chrome (PWA, extensions.js, OG),
+ * Single source of truth for platform head chrome (PWA, OG; no third-party script),
  * shared by the Vite plugin and Nitro middleware. Plain ESM so `node --test`
  * and the Nitro bundler can both consume it.
  */
@@ -200,8 +200,6 @@ export function grokPwaHeadTags(appName = DEFAULT_APP_NAME) {
   ];
 }
 
-export const GROK_EXTENSIONS_SCRIPT_SRC = "https://grok.com/grok-app-builder/extensions.js";
-
 export function readGrokProjectId() {
   const fromProcess = typeof process !== "undefined" ? process.env?.VITE_PROJECT_ID : "";
   return String(fromProcess ?? "").trim();
@@ -227,19 +225,20 @@ export function grokXCreatorHeadTags(creator = readXCreator(), creatorId = readX
   ];
 }
 
-/** Platform "Created with Grok" banner — injected into every HTML document. */
-export function grokExtensionsHeadTags(projectId = readGrokProjectId()) {
-  const id = escapeHtml(projectId);
-  const tags = [];
-  if (projectId) {
-    tags.push(`<meta name="grok-project-id" content="${id}">`);
-  }
-  tags.push(
-    `<script src="${GROK_EXTENSIONS_SCRIPT_SRC}"${
-      projectId ? ` data-project-id="${id}"` : ""
-    } defer></script>`,
-  );
-  return tags;
+/**
+ * Fulfilled ships no third-party script. The platform's extension loader
+ * (grok.com/grok-app-builder/extensions.js) is never injected, and any copy
+ * already present in a document is removed on the way out. Doctrine: we verify
+ * the obligation, we do not publish the person. A script that can observe the
+ * visitor is incompatible with that, so this is not behind a flag.
+ */
+const THIRD_PARTY_LOADER_RE =
+  /<script\b[^>]*\bsrc\s*=\s*["'][^"']*grok\.com\/grok-app-builder\/[^"']*["'][^>]*>\s*<\/script>/gi;
+const LOADER_PROJECT_META_RE = /<meta\b[^>]*\bname\s*=\s*["']grok-project-id["'][^>]*>/gi;
+
+export function stripThirdPartyLoaders(html) {
+  if (typeof html !== "string") return html;
+  return html.replace(THIRD_PARTY_LOADER_RE, "").replace(LOADER_PROJECT_META_RE, "");
 }
 
 export function readOgSite(cwd = process.cwd()) {
@@ -432,7 +431,7 @@ export function injectGrokPwaHead(html, ctx = {}) {
     host,
     documentTitle,
   );
-  let next = stripShareMetaTags(html);
+  let next = stripThirdPartyLoaders(stripShareMetaTags(html));
 
   const missing = grokPwaHeadTags(appName)
     .filter(([key]) => {
@@ -447,11 +446,6 @@ export function injectGrokPwaHead(html, ctx = {}) {
     grokOgHeadTags({ host, appName, site, documentTitle, cwd }).join(""),
   );
 
-  if (!next.includes("/grok-app-builder/extensions.js")) {
-    missing.push(...grokExtensionsHeadTags(projectId));
-  } else if (projectId && !next.includes('name="grok-project-id"')) {
-    missing.push(`<meta name="grok-project-id" content="${escapeHtml(projectId)}">`);
-  }
   if (
     projectId &&
     !next.includes('property="grok:app_id"') &&
